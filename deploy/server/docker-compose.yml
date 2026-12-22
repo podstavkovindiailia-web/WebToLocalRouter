@@ -1,0 +1,49 @@
+# The public side: nginx, the router and its database.
+name: webtolocalrouter
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: w2l
+      POSTGRES_USER: w2l
+      POSTGRES_PASSWORD: ${W2L_DB_PASSWORD:?}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U w2l
+      interval: 2s
+      retries: 30
+
+  server:
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      W2L_BASE_DOMAIN: ${W2L_BASE_DOMAIN:?}
+      W2L_ADMIN_PASSWORD: ${W2L_ADMIN_PASSWORD:?}
+      W2L_DB_URL: jdbc:postgresql://postgres:5432/w2l
+      W2L_DB_PASSWORD: ${W2L_DB_PASSWORD:?}
+
+  nginx:
+    build:
+      context: ../..
+      dockerfile: nginx/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - server
+    environment:
+      W2L_BASE_DOMAIN: ${W2L_BASE_DOMAIN:?}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+
+volumes:
+  postgres:

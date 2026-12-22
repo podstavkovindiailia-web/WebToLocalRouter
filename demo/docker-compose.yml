@@ -1,0 +1,55 @@
+# Both sides on one machine. Start it with ./demo.sh
+name: w2l-demo
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_DB: w2l, POSTGRES_USER: w2l, POSTGRES_PASSWORD: w2l }
+    networks: [public]
+    healthcheck:
+      test: pg_isready -U w2l
+      interval: 2s
+      retries: 30
+
+  server:
+    build: { context: .., dockerfile: server/Dockerfile }
+    depends_on: { postgres: { condition: service_healthy } }
+    environment:
+      W2L_BASE_DOMAIN: localhost
+      W2L_ADMIN_PASSWORD: demo-password
+      W2L_DB_URL: jdbc:postgresql://postgres:5432/w2l
+    networks: [public]
+
+  nginx:
+    build: { context: .., dockerfile: nginx/Dockerfile }
+    depends_on: [server]
+    environment: { W2L_BASE_DOMAIN: localhost }
+    ports: ["127.0.0.1:8088:80"]
+    volumes: ["./nginx:/etc/nginx/templates:ro"]
+    networks:
+      public: { aliases: [admin.localhost] }
+
+  agent:
+    build: { context: .., dockerfile: agent/Dockerfile }
+    profiles: [agent]
+    environment:
+      W2L_SERVER_URL: ws://admin.localhost/tunnel
+      W2L_AGENT_TOKEN: ${W2L_AGENT_TOKEN:-}
+      W2L_ALLOWED_TARGETS: shop:80,blog:80
+    networks: [public, local]
+
+  # The "local" containers. They share no network with nginx or the server.
+  shop:
+    image: traefik/whoami
+    environment: { WHOAMI_NAME: shop }
+    networks: [local]
+
+  blog:
+    image: traefik/whoami
+    environment: { WHOAMI_NAME: blog }
+    networks: [local]
+
+networks:
+  public:
+  local:
+    internal: true

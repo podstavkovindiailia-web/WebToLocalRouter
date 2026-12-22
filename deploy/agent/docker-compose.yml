@@ -1,0 +1,23 @@
+# The local side: runs next to your containers and needs no open ports.
+name: webtolocalrouter-agent
+
+services:
+  agent:
+    build:
+      context: ../..
+      dockerfile: agent/Dockerfile
+    restart: unless-stopped
+    environment:
+      W2L_SERVER_URL: ${W2L_SERVER_URL:?}
+      W2L_AGENT_TOKEN: ${W2L_AGENT_TOKEN:?}
+      W2L_ALLOWED_TARGETS: ${W2L_ALLOWED_TARGETS:?}
+    networks:
+      - projects
+    extra_hosts:
+      # Lets a route point to a port published on the machine itself.
+      - host.docker.internal:host-gateway
+
+networks:
+  projects:
+    name: ${W2L_NETWORK:-w2l}
+    external: true

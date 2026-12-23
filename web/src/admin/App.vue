@@ -73,8 +73,8 @@ onUnmounted(() => {
   <LoginForm v-if="session && !session.username" @done="start" />
   <div v-else-if="session" class="shell">
     <header>
-      <a class="brand" :href="siteUrl(session.baseDomain!)" target="_blank" rel="noopener" title="Открыть страницу для посетителей">
-        <img src="/icon.svg" alt="" />{{ session.baseDomain }}
+      <a class="brand" :href="siteUrl(session.baseDomain!)" target="_blank" rel="noopener" :title="`Открыть страницу для посетителей: ${session.baseDomain}`">
+        <img class="logo" src="/logo.svg" alt="Vetka" />
       </a>
       <nav aria-label="Разделы">
         <a v-for="item in sections" :key="item.id" :href="`#${item.id}`" :aria-current="section === item.id ? 'page' : undefined">

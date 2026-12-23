@@ -31,7 +31,7 @@ async function remove(route: Route) {
   <div class="page-head">
     <div>
       <h1>Сервисы</h1>
-      <p>Каждый субдомен ведёт в свой контейнер на локальной машине.</p>
+      <p>Каждый субдомен ведёт в свой контейнер на локальной машине. В статье сервисы не видны: как открыть их список, написано в разделе <a href="#site">«Статья»</a>.</p>
     </div>
     <button v-if="agents.length" @click="edited = 'new'">Добавить сервис</button>
   </div>
@@ -50,12 +50,16 @@ async function remove(route: Route) {
   <ul v-else class="rows">
     <li v-for="route in routes" :key="route.id">
       <div>
-        <h2><a :href="siteUrl(`${route.subdomain}.${baseDomain}`)" target="_blank" rel="noopener">{{ route.subdomain }}.{{ baseDomain }}</a></h2>
-        <p class="muted">{{ route.targetHost }}:{{ route.targetPort }}, {{ agentOf(route)?.name }}</p>
+        <h2>{{ route.title || route.subdomain }}</h2>
+        <a :href="siteUrl(`${route.subdomain}.${baseDomain}`)" target="_blank" rel="noopener">{{ route.subdomain }}.{{ baseDomain }}</a>
+      </div>
+      <div>
+        <p>{{ route.targetHost }}:{{ route.targetPort }}</p>
+        <p class="muted">{{ agentOf(route)?.name }}</p>
       </div>
       <div>
         <p class="status" :class="status(route).kind">{{ status(route).text }}</p>
-        <p class="muted">{{ route.published ? 'Показан на открытой странице' : 'Доступен по прямой ссылке' }}</p>
+        <p class="muted">{{ route.published ? 'В скрытом списке статьи' : 'Только по прямой ссылке' }}</p>
       </div>
       <div class="buttons">
         <button class="quiet small" @click="edited = route">Изменить</button>
@@ -72,7 +76,7 @@ async function remove(route: Route) {
 </template>
 
 <style scoped>
-.rows > li { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) auto; }
+.rows > li { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 3.6fr) auto; }
 .rows > li > * { overflow-wrap: anywhere; }
 @media (max-width: 960px) { .rows > li { grid-template-columns: minmax(0, 1fr); } }
 </style>

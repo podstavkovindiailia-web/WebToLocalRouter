@@ -11,7 +11,7 @@ data class Route(
     val targetHost: String,
     val targetPort: Int,
     val enabled: Boolean,
-    /** Listed on the public page with [title] and [description]. An unlisted route still works for anyone who knows its address. */
+    /** Included in the article's hidden list with [title] and [description]. An unlisted route still works for anyone who knows its address. */
     val published: Boolean = false,
     val title: String = "",
     val description: String = "",

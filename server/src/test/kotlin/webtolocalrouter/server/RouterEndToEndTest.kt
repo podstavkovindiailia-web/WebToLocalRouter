@@ -177,7 +177,7 @@ class RouterEndToEndTest {
     }
 
     @Test
-    fun `the public page shows the owner's text and only published services`() {
+    fun `the public page does not mention services and the hidden list has only published ones`() {
         val api = ApiClient(adminPort).also { it.login("correct-horse") }
         val agentId = agents.create("home", "some-token")
         routes.create(Route(0, "shop", agentId, "secret-host", 80, enabled = true, published = true, title = "Магазин"))
@@ -185,33 +185,42 @@ class RouterEndToEndTest {
         routes.create(Route(0, "stopped", agentId, "secret-host", 80, enabled = false, published = true))
 
         fun save(url: String) = api.send(
-            "PUT", "/api/site", """{"title":"Анна","tagline":"","about":"","links":[{"label":"Почта","url":"$url"}]}""",
+            "PUT", "/api/site", """{"title":"О сетях","lead":"","body":"","links":[{"label":"Почта","url":"$url"}]}""",
         ).statusCode()
         assertEquals(200, save("mailto:a@example.test"))
         assertEquals(400, save("javascript:alert(1)"))
 
         val visitor = ApiClient(adminPort)
         val page = visitor.send("GET", "/api/public/page").body()
-        assertContains(page, "Анна")
+        assertContains(page, "О сетях")
         assertContains(page, "mailto:a@example.test")
-        assertContains(page, "Магазин")
-        listOf("hidden", "stopped", "secret-host", "home").forEach { assertFalse(it in page, "$it leaked: $page") }
+        listOf("shop", "Магазин", "services").forEach { assertFalse(it in page, "$it leaked: $page") }
+        val list = visitor.send("GET", "/api/public/services").body()
+        assertContains(list, "Магазин")
+        listOf("hidden", "stopped", "secret-host", "home").forEach { assertFalse(it in list, "$it leaked: $list") }
         assertEquals(401, visitor.send("GET", "/api/site").statusCode())
         assertEquals(401, visitor.send("PUT", "/api/site", "{}").statusCode())
     }
 
     @Test
-    fun `the page image must be a real image`() {
+    fun `article images are checked, served and cleaned up`() {
         val api = ApiClient(adminPort).also { it.login("correct-horse") }
-        fun upload(content: String) = api.send("PUT", "/api/site/image", content, type = "image/png").statusCode()
+        // An ASCII-only stand-in for a WebP file, since the client sends text.
+        fun upload(content: String = "RIFF0000WEBP") = api.send("POST", "/api/site/images", content, type = "image/png")
+        fun uploadedId() = Regex("[0-9a-f-]{36}").find(upload().body())!!.value
+        fun status(id: String) = ApiClient(adminPort).send("GET", "/api/public/images/$id").statusCode()
+        fun save(body: String, cover: String) = api.send(
+            "PUT", "/api/site", """{"title":"","lead":"","body":"$body","links":[],"cover":"$cover"}""",
+        ).statusCode()
 
-        assertEquals(400, upload("<svg onload='alert(1)'/>"))
-        assertEquals(404, api.send("GET", "/api/public/image").statusCode())
-        // ASCII-only stand-in for a WebP file, since the client sends text.
-        assertEquals(200, upload("RIFF0000WEBP"))
-        assertEquals("image/webp", api.send("GET", "/api/public/image").headers().firstValue("Content-Type").get())
-        assertEquals(204, api.send("DELETE", "/api/site/image").statusCode())
-        assertEquals(404, api.send("GET", "/api/public/image").statusCode())
+        assertEquals(400, upload("<svg onload='alert(1)'/>").statusCode())
+        val (inText, cover, unused, fresh) = List(4) { uploadedId() }
+        assertEquals("image/webp", api.send("GET", "/api/public/images/$cover").headers().firstValue("Content-Type").get())
+
+        jdbc.sql("UPDATE site_image SET created_at = now() - interval '2 days' WHERE id <> ?::uuid").param(fresh).update()
+        assertEquals(200, save("![](/api/public/images/$inText)", "/api/public/images/$cover"))
+        assertEquals(listOf(200, 200, 404, 200), listOf(inText, cover, unused, fresh).map(::status))
+        assertEquals(400, save("", cover = "https://example.test/tracker.png"))
     }
 
     @Test

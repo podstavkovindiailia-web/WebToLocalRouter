@@ -1,36 +1,31 @@
-@import '@fontsource-variable/geologica/index.css';
-@import '@fontsource-variable/golos-text/index.css';
+@import '@fontsource-variable/source-serif-4/index.css';
+@import '@fontsource-variable/inter-tight/index.css';
 
-/*
- * The look comes from enamel address plates: cobalt, white lettering, a thin inner rim.
- * Every project here is an address, so the plate is what marks one.
- */
+/* The look of a printed science journal: black on white, thin rules, two inks. */
 :root {
   color-scheme: light dark;
-  --display: 'Geologica Variable', system-ui, sans-serif;
-  --body: 'Golos Text Variable', system-ui, sans-serif;
+  --serif: 'Source Serif 4 Variable', Georgia, serif;
+  --sans: 'Inter Tight Variable', system-ui, sans-serif;
 
-  --plate: light-dark(#1f3fae, #2847b8);
-  --on-plate: #fff;
-  --on-plate-soft: #cfd9ff;
-  --ground: light-dark(#eef1f6, #11141b);
-  --surface: light-dark(#fff, #1a1e28);
-  --line: light-dark(#d5dbe6, #30374a);
-  --ink: light-dark(#161b29, #e9ecf5);
-  --soft: light-dark(#5a6478, #9da7bd);
-  --link: light-dark(#1f3fae, #9db4ff);
-  --good: light-dark(#17774a, #63d29a);
-  --bad: light-dark(#b8322a, #ff958b);
+  --paper: light-dark(#fff, #0f1217);
+  --desk: light-dark(#f3f4f6, #0f1217);
+  --ink: light-dark(#10131a, #eceef3);
+  --soft: light-dark(#5b6170, #a2a9b8);
+  --line: light-dark(#d3d7df, #303643);
+  --carmine: light-dark(#c1121f, #ff6b6b);
+  --prussian: light-dark(#0b4f8a, #6fb1ec);
+  --good: light-dark(#1a8a57, #58c792);
 
-  font: 16px/1.55 var(--body);
+  font: 18px/1.5 var(--sans);
   color: var(--ink);
-  background: var(--ground);
+  background: var(--paper);
 }
 
 *, ::before, ::after { box-sizing: border-box; }
 body { margin: 0; }
-h1, h2, h3, p, ul { margin: 0; }
-h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.15; text-wrap: balance; }
-ul { padding: 0; list-style: none; }
-a { color: var(--link); text-underline-offset: 0.2em; }
-:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--prussian); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--prussian); outline-offset: 3px; }

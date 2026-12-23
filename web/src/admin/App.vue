@@ -10,7 +10,7 @@ import SitePage from './SitePage.vue'
 const sections = [
   { id: 'services', name: 'Сервисы' },
   { id: 'agents', name: 'Агенты' },
-  { id: 'site', name: 'Открытая страница' },
+  { id: 'site', name: 'Статья' },
 ]
 
 const session = ref<Session>()
@@ -72,7 +72,7 @@ onUnmounted(() => {
 <template>
   <LoginForm v-if="session && !session.username" @done="start" />
   <div v-else-if="session" class="shell">
-    <aside>
+    <header>
       <a class="domain" :href="siteUrl(session.baseDomain!)" target="_blank" rel="noopener" title="Открыть страницу для посетителей">
         {{ session.baseDomain }}
       </a>
@@ -82,7 +82,7 @@ onUnmounted(() => {
         </a>
       </nav>
       <button class="logout" @click="logout">Выйти</button>
-    </aside>
+    </header>
     <main>
       <p v-if="error" class="error notice" role="alert">{{ error }}</p>
       <template v-if="loaded">
@@ -90,7 +90,7 @@ onUnmounted(() => {
         <AgentsPage v-else-if="section === 'agents'" :agents="agents" :routes="routes" @changed="refresh" />
         <!-- Kept alive so that unsaved text survives a look at another section. -->
         <KeepAlive>
-          <SitePage v-if="section === 'site'" :routes="routes" :agents="agents" :base-domain="session.baseDomain!" />
+          <SitePage v-if="section === 'site'" :base-domain="session.baseDomain!" />
         </KeepAlive>
       </template>
     </main>
@@ -99,27 +99,21 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100dvh; }
-aside { position: sticky; top: 0; display: flex; flex-direction: column; gap: 28px; height: 100dvh; padding: 24px 16px; color: var(--on-plate); background: var(--plate); }
-.domain { padding: 0 12px; font: 600 1.2rem/1.25 var(--display); overflow-wrap: anywhere; color: inherit; text-decoration: none; }
+.shell { max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 5.55vw, 80px) 72px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; padding: 18px 0; border-bottom: 1px solid var(--ink); }
+.domain { margin-right: auto; font: 600 1.3rem/1.25 var(--serif); letter-spacing: -0.02em; overflow-wrap: anywhere; color: inherit; text-decoration: none; }
 .domain:hover { text-decoration: underline; }
-nav { display: grid; gap: 4px; }
-nav a { padding: 10px 12px; color: var(--on-plate-soft); text-decoration: none; border-radius: 6px; }
-nav a:hover { color: var(--on-plate); }
-nav a[aria-current] { font-weight: 500; color: #1f3fae; background: #fff; }
-.logout { margin-top: auto; text-align: left; padding: 8px 12px; color: var(--on-plate-soft); background: none; }
-.logout:hover { color: var(--on-plate); background: none; }
-aside :focus-visible { outline-color: var(--on-plate); }
-main { width: 100%; max-width: 1240px; padding: 36px clamp(16px, 3vw, 44px) 64px; }
-.notice { margin-bottom: 20px; padding: 12px 16px; border: 1px solid currentColor; border-radius: 6px; }
+nav { display: flex; gap: 28px; }
+nav a { padding: 10px 0; color: var(--soft); text-decoration: none; }
+nav a:hover, nav a[aria-current] { color: var(--ink); }
+nav a[aria-current] { font-weight: 600; }
+.logout { padding: 10px 0; font-weight: 400; color: var(--soft); background: none; }
+.logout:hover { color: var(--ink); background: none; }
+main { padding-top: 40px; }
+.notice { margin-bottom: 20px; }
 
-@media (max-width: 760px) {
-  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  aside { position: static; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 8px; height: auto; padding: 12px; }
-  .domain { padding: 0 8px; }
-  nav { order: 1; display: flex; width: 100%; overflow-x: auto; }
-  nav a { white-space: nowrap; }
-  .logout { margin: 0; }
-  main { padding-top: 24px; }
+@media (max-width: 640px) {
+  nav { order: 1; width: 100%; }
+  main { padding-top: 28px; }
 }
 </style>

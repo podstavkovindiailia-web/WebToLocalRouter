@@ -3,16 +3,23 @@ export interface SiteLink {
   url: string
 }
 
+/** The scheme that the page draws itself, as opposed to an uploaded picture. */
+export const ATTENTION_COVER = 'attention'
+
 export interface SiteContent {
   title: string
-  tagline: string
-  about: string
+  lead: string
+  /** Markdown. */
+  body: string
   links: SiteLink[]
+  /** `ATTENTION_COVER`, the address of an uploaded picture, or null for none. */
+  cover: string | null
+  coverCaption: string
 }
 
-export interface Site {
+export interface PublicPage {
   content: SiteContent
-  imageVersion: number | null
+  baseDomain: string
 }
 
 export interface PublicService {
@@ -22,17 +29,7 @@ export interface PublicService {
   online: boolean
 }
 
-export interface PublicPage {
-  site: Site
-  baseDomain: string
-  services: PublicService[]
-}
-
 /** The panel and all projects share one scheme and port, the current ones. */
 export function siteUrl(host: string): string {
   return `${location.protocol}//${host}${location.port && `:${location.port}`}`
-}
-
-export function imageUrl(site: Site): string | undefined {
-  return site.imageVersion === null ? undefined : `/api/public/image?v=${site.imageVersion}`
 }

@@ -39,7 +39,6 @@ async function submit() {
 </template>
 
 <style scoped>
-.login { width: min(400px, calc(100vw - 32px)); margin: 16vh auto 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
-h1 { padding: 28px; font-size: 1.6rem; color: var(--on-plate); background: var(--plate); }
-form { padding: 28px; }
+.login { width: min(400px, calc(100vw - 40px)); margin: 16vh auto 0; }
+h1 { margin-bottom: 24px; padding-bottom: 20px; font-size: 2.6rem; border-bottom: 1px solid var(--ink); }
 </style>

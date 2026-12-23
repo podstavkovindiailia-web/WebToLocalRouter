@@ -1,4 +1,4 @@
-import type { Site, SiteContent } from '../site'
+import type { SiteContent } from '../site'
 
 export interface Session {
   username: string | null
@@ -89,8 +89,7 @@ export const api = {
   updateRoute: (id: number, route: RouteInput) => request<Route>('PUT', `/routes/${id}`, route),
   deleteRoute: (id: number) => request<void>('DELETE', `/routes/${id}`),
 
-  site: () => request<Site>('GET', '/site'),
-  saveSite: (content: SiteContent) => request<Site>('PUT', '/site', content),
-  saveImage: (image: Blob) => request<Site>('PUT', '/site/image', image),
-  deleteImage: () => request<void>('DELETE', '/site/image'),
+  site: () => request<SiteContent>('GET', '/site'),
+  saveSite: (content: SiteContent) => request<SiteContent>('PUT', '/site', content),
+  addImage: (image: Blob) => request<{ id: string }>('POST', '/site/images', image),
 }

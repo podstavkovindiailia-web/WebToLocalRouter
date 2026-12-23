@@ -54,8 +54,8 @@ async function save() {
         <input v-model="form.enabled" type="checkbox" /> Сервис включён
       </label>
       <label class="check">
-        <input v-model="form.published" type="checkbox" /> Показывать на открытой странице
-        <small>Без этой отметки сервис откроется у любого, кто знает адрес, но в списке его не будет.</small>
+        <input v-model="form.published" type="checkbox" /> Добавить в скрытый список статьи
+        <small>Список открывает тот, кто знает секрет. По прямому адресу сервис доступен всем в любом случае.</small>
       </label>
       <template v-if="form.published">
         <label>Название <input v-model="form.title" maxlength="100" :placeholder="form.subdomain || 'Магазин'" /></label>

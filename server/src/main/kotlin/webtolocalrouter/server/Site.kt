@@ -5,15 +5,17 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 import java.time.Duration
-import java.time.OffsetDateTime
+import java.util.UUID
 import org.springframework.http.CacheControl
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
-import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -24,59 +26,71 @@ import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.readValue
 
 data class SiteLink(
-    @field:NotBlank(message = "У ссылки должно быть название") @field:Size(max = 60) val label: String,
+    @field:NotBlank(message = "У ссылки должно быть название") @field:Size(max = 200) val label: String,
     // Anything else, such as javascript:, would run in the visitor's browser.
     @field:Pattern(regexp = "(https?://|mailto:|tel:)\\S+", message = "Ссылка начинается с https://, mailto: или tel:")
     @field:Size(max = 500)
     val url: String,
 )
 
-/** What the owner writes on the public page. */
+/** The article on the public page. [body] is Markdown; the browser renders it with raw HTML turned off. */
 data class SiteContent(
     @field:Size(max = 100, message = "Заголовок не длиннее 100 символов") val title: String,
-    @field:Size(max = 200, message = "Подзаголовок не длиннее 200 символов") val tagline: String,
-    @field:Size(max = 5000, message = "Текст не длиннее 5000 символов") val about: String,
-    @field:Valid @field:Size(max = 12, message = "Не больше 12 ссылок") val links: List<SiteLink>,
+    @field:Size(max = 400, message = "Вступление не длиннее 400 символов") val lead: String,
+    @field:Size(max = 100_000, message = "Текст не длиннее 100 000 символов") val body: String,
+    @field:Valid @field:Size(max = 30, message = "Не больше 30 ссылок") val links: List<SiteLink>,
+    /** `attention` is the scheme built into the page. Null shows no picture. */
+    @field:Pattern(regexp = "attention|/api/public/images/[0-9a-f-]{36}", message = "Неизвестная обложка")
+    val cover: String? = null,
+    @field:Size(max = 300, message = "Подпись не длиннее 300 символов") val coverCaption: String = "",
 )
 
-/** [imageVersion] is null without an image and changes with every upload, so it can be used to bypass caches. */
-data class Site(val content: SiteContent, val imageVersion: Long?)
+data class SiteImage(val id: UUID)
 
 data class PublicService(val subdomain: String, val title: String, val description: String, val online: Boolean)
 
-data class PublicPage(val site: Site, val baseDomain: String, val services: List<PublicService>)
+data class PublicPage(val content: SiteContent, val baseDomain: String)
 
 @Repository
 class SiteRepository(private val jdbc: JdbcClient, private val json: JsonMapper) {
 
-    fun get(): Site =
-        jdbc.sql("SELECT title, tagline, about, links, image_updated_at FROM site").query { row, _ ->
-            Site(
-                SiteContent(
-                    title = row.getString("title"),
-                    tagline = row.getString("tagline"),
-                    about = row.getString("about"),
-                    links = json.readValue<List<SiteLink>>(row.getString("links")),
-                ),
-                imageVersion = row.getObject("image_updated_at", OffsetDateTime::class.java)?.toInstant()?.toEpochMilli(),
+    fun get(): SiteContent =
+        jdbc.sql("SELECT title, lead, body, links, cover, cover_caption FROM site").query { row, _ ->
+            SiteContent(
+                title = row.getString("title"),
+                lead = row.getString("lead"),
+                body = row.getString("body"),
+                links = json.readValue<List<SiteLink>>(row.getString("links")),
+                cover = row.getString("cover"),
+                coverCaption = row.getString("cover_caption"),
             )
         }.single()
 
+    @Transactional
     fun save(content: SiteContent) {
-        jdbc.sql("UPDATE site SET title = ?, tagline = ?, about = ?, links = ?::jsonb")
-            .params(content.title, content.tagline, content.about, json.writeValueAsString(content.links)).update()
+        jdbc.sql("UPDATE site SET title = ?, lead = ?, body = ?, links = ?::jsonb, cover = ?, cover_caption = ?")
+            .params(
+                listOf(
+                    content.title, content.lead, content.body, json.writeValueAsString(content.links),
+                    content.cover, content.coverCaption,
+                ),
+            )
+            .update()
+        // An image is uploaded before the text that uses it is saved, hence the day of grace.
+        jdbc.sql(
+            """
+            DELETE FROM site_image USING site
+            WHERE position(site_image.id::text IN concat(site.cover, site.body)) = 0
+              AND site_image.created_at < now() - interval '1 day'
+            """,
+        ).update()
     }
 
-    fun image(): ByteArray? =
-        jdbc.sql("SELECT image FROM site WHERE image IS NOT NULL").query(ByteArray::class.java).optional().orElse(null)
+    fun image(id: UUID): ByteArray? =
+        jdbc.sql("SELECT data FROM site_image WHERE id = ?").param(id).query(ByteArray::class.java).optional().orElse(null)
 
-    fun saveImage(image: ByteArray) {
-        jdbc.sql("UPDATE site SET image = ?, image_updated_at = now()").param(image).update()
-    }
-
-    fun deleteImage() {
-        jdbc.sql("UPDATE site SET image = NULL, image_updated_at = NULL").update()
-    }
+    fun addImage(data: ByteArray): UUID =
+        jdbc.sql("INSERT INTO site_image (data) VALUES (?) RETURNING id").param(data).query(UUID::class.java).single()
 }
 
 /** The only part of the API that visitors can reach without a login. */
@@ -89,20 +103,23 @@ class PublicPageController(
     private val properties: RouterProperties,
 ) {
     @GetMapping("/page")
-    fun page() = PublicPage(
-        site = site.get(),
-        baseDomain = properties.baseDomain,
-        services = routes.findPublished().map {
-            PublicService(it.subdomain, it.title, it.description, tunnels.isOnline(it.agentId))
-        },
-    )
+    fun page() = PublicPage(site.get(), properties.baseDomain)
 
-    @GetMapping("/image")
-    fun image(): ResponseEntity<ByteArray> {
-        val image = site.image() ?: return ResponseEntity.notFound().build()
+    /**
+     * The list that the article hides. It is apart from [page], so that an ordinary visit gives no sign of it.
+     * That is concealment, not protection: anyone who knows this address can read the list.
+     */
+    @GetMapping("/services")
+    fun services(): List<PublicService> = routes.findPublished().map {
+        PublicService(it.subdomain, it.title, it.description, tunnels.isOnline(it.agentId))
+    }
+
+    @GetMapping("/images/{id}")
+    fun image(@PathVariable id: UUID): ResponseEntity<ByteArray> {
+        val image = site.image(id) ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok()
             .contentType(imageType(image) ?: MediaType.APPLICATION_OCTET_STREAM)
-            .cacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic())
+            .cacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable())
             .body(image)
     }
 }
@@ -112,28 +129,25 @@ class PublicPageController(
 class SiteController(private val site: SiteRepository) {
 
     @GetMapping
-    fun get(): Site = site.get()
+    fun get(): SiteContent = site.get()
 
     @PutMapping
-    fun save(@Valid @RequestBody content: SiteContent): Site {
+    fun save(@Valid @RequestBody content: SiteContent): SiteContent {
         site.save(content)
         return site.get()
     }
 
-    @PutMapping("/image")
-    fun saveImage(@RequestBody image: ByteArray): Site {
-        if (image.size > MAX_IMAGE_SIZE) throw ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE, "Картинка больше 1 МБ")
+    /** The image becomes visible to visitors once a saved article uses it. */
+    @PostMapping("/images")
+    @ResponseStatus(HttpStatus.CREATED)
+    fun addImage(@RequestBody image: ByteArray): SiteImage {
+        if (image.size > MAX_IMAGE_SIZE) throw ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE, "Картинка больше 3 МБ")
         if (imageType(image) == null) throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Нужна картинка PNG, JPEG или WebP")
-        site.saveImage(image)
-        return site.get()
+        return SiteImage(site.addImage(image))
     }
 
-    @DeleteMapping("/image")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun deleteImage() = site.deleteImage()
-
     private companion object {
-        const val MAX_IMAGE_SIZE = 1024 * 1024
+        const val MAX_IMAGE_SIZE = 3 * 1024 * 1024
     }
 }
 

@@ -34,8 +34,7 @@ a { color: var(--green); text-underline-offset: 0.2em; }
 ::selection { color: var(--on-green); background: var(--green); }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 
-.brand { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 1.1rem; font-weight: 800; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
-.brand img { flex: none; width: 34px; height: 34px; }
+.logo { display: block; height: 34px; }
 
 .button {
   display: inline-flex;

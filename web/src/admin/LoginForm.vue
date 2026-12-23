@@ -28,6 +28,7 @@ async function submit() {
 
 <template>
   <div class="login">
+    <img class="logo" src="/logo.svg" alt="Vetka" />
     <h1>Вход в панель</h1>
     <form class="fields" @submit.prevent="submit">
       <label>Имя <input v-model="username" autocomplete="username" required /></label>
@@ -40,7 +41,8 @@ async function submit() {
 
 <style scoped>
 .login { display: grid; align-content: start; justify-content: center; min-height: 100dvh; padding: 15vh 16px 40px; background: radial-gradient(640px 420px at 50% 30%, rgb(118 185 0 / 15%), transparent 72%); }
-.login > * { width: min(420px, calc(100vw - 32px)); }
+.login > :not(.logo) { width: min(420px, calc(100vw - 32px)); }
+.logo { margin-bottom: 30px; }
 h1 { margin-bottom: 26px; font-size: 2.3rem; }
 form { padding: 28px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
 </style>

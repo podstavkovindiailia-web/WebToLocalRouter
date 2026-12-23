@@ -23,7 +23,7 @@ request -H "X-CSRF-TOKEN: $(csrf)" -d 'username=admin&password=demo-password' "$
 agent=$(post /agents '{"name":"demo"}')
 id=$(field id <<<"$agent")
 for project in shop blog; do
-  post /routes "{\"subdomain\":\"$project\",\"agentId\":$id,\"targetHost\":\"$project\",\"targetPort\":80}" >/dev/null
+  post /routes "{\"subdomain\":\"$project\",\"agentId\":$id,\"targetHost\":\"$project\",\"targetPort\":80,\"published\":true}" >/dev/null
 done
 
 W2L_AGENT_TOKEN=$(field token <<<"$agent") docker compose --profile agent up --detach agent
@@ -34,4 +34,5 @@ for project in shop blog; do
   echo "http://$project.localhost:8088 -> $answer"
   [[ $answer == "Name: $project" ]] || { echo "Expected the container $project" >&2; exit 1; }
 done
+echo "Public page: http://localhost:8088"
 echo "Panel: $panel (admin / demo-password)"

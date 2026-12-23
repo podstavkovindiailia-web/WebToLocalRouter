@@ -1,0 +1,36 @@
+@import '@fontsource-variable/geologica/index.css';
+@import '@fontsource-variable/golos-text/index.css';
+
+/*
+ * The look comes from enamel address plates: cobalt, white lettering, a thin inner rim.
+ * Every project here is an address, so the plate is what marks one.
+ */
+:root {
+  color-scheme: light dark;
+  --display: 'Geologica Variable', system-ui, sans-serif;
+  --body: 'Golos Text Variable', system-ui, sans-serif;
+
+  --plate: light-dark(#1f3fae, #2847b8);
+  --on-plate: #fff;
+  --on-plate-soft: #cfd9ff;
+  --ground: light-dark(#eef1f6, #11141b);
+  --surface: light-dark(#fff, #1a1e28);
+  --line: light-dark(#d5dbe6, #30374a);
+  --ink: light-dark(#161b29, #e9ecf5);
+  --soft: light-dark(#5a6478, #9da7bd);
+  --link: light-dark(#1f3fae, #9db4ff);
+  --good: light-dark(#17774a, #63d29a);
+  --bad: light-dark(#b8322a, #ff958b);
+
+  font: 16px/1.55 var(--body);
+  color: var(--ink);
+  background: var(--ground);
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p, ul { margin: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.15; text-wrap: balance; }
+ul { padding: 0; list-style: none; }
+a { color: var(--link); text-underline-offset: 0.2em; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }

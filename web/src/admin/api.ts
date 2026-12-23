@@ -1,3 +1,5 @@
+import type { Site, SiteContent } from '../site'
+
 export interface Session {
   username: string | null
   csrfToken: string
@@ -23,6 +25,9 @@ export interface RouteInput {
   targetHost: string
   targetPort: number
   enabled: boolean
+  published: boolean
+  title: string
+  description: string
 }
 
 export interface Route extends RouteInput {
@@ -40,17 +45,19 @@ export class ApiError extends Error {
 
 let csrfToken = ''
 
-async function request<T>(method: string, path: string, body?: object | URLSearchParams): Promise<T> {
+async function request<T>(method: string, path: string, body?: object): Promise<T> {
   const headers: Record<string, string> = {}
   if (method !== 'GET') headers['X-CSRF-TOKEN'] = csrfToken
-  if (body && !(body instanceof URLSearchParams)) headers['Content-Type'] = 'application/json'
+  // The browser sets the type of a form or a file itself.
+  const raw = body instanceof URLSearchParams || body instanceof Blob
+  if (body && !raw) headers['Content-Type'] = 'application/json'
 
   let response: Response
   try {
     response = await fetch(`/api${path}`, {
       method,
       headers,
-      body: body instanceof URLSearchParams ? body : body && JSON.stringify(body),
+      body: raw ? body : body && JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, 'Нет связи с сервером')
@@ -81,4 +88,9 @@ export const api = {
   createRoute: (route: RouteInput) => request<Route>('POST', '/routes', route),
   updateRoute: (id: number, route: RouteInput) => request<Route>('PUT', `/routes/${id}`, route),
   deleteRoute: (id: number) => request<void>('DELETE', `/routes/${id}`),
+
+  site: () => request<Site>('GET', '/site'),
+  saveSite: (content: SiteContent) => request<Site>('PUT', '/site', content),
+  saveImage: (image: Blob) => request<Site>('PUT', '/site/image', image),
+  deleteImage: () => request<void>('DELETE', '/site/image'),
 }

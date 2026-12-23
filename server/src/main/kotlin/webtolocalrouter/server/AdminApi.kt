@@ -49,6 +49,9 @@ data class RouteRequest(
     @field:Max(65535, message = "Порт от 1 до 65535")
     val targetPort: Int,
     val enabled: Boolean = true,
+    val published: Boolean = false,
+    @field:Size(max = 100, message = "Название не длиннее 100 символов") val title: String = "",
+    @field:Size(max = 300, message = "Описание не длиннее 300 символов") val description: String = "",
 )
 
 @RestController
@@ -117,7 +120,7 @@ class RouteController(private val routes: RouteRepository, private val propertie
         if (subdomain in properties.reservedSubdomains) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Субдомен «$subdomain» зарезервирован")
         }
-        return Route(id, subdomain, agentId, targetHost, targetPort, enabled)
+        return Route(id, subdomain, agentId, targetHost, targetPort, enabled, published, title.trim(), description.trim())
     }
 }
 

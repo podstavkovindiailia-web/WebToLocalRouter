@@ -24,6 +24,7 @@ class SecurityConfig {
         http {
             authorizeHttpRequests {
                 authorize("/api/session", permitAll)
+                authorize("/api/public/**", permitAll)
                 // Agents authenticate with their token during the handshake.
                 authorize("/tunnel", permitAll)
                 authorize(anyRequest, authenticated)

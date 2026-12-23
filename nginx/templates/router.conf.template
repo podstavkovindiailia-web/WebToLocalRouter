@@ -19,6 +19,20 @@ server {
 server {
     listen 443 ssl;
     http2 on;
+    server_name ${W2L_BASE_DOMAIN};
+    include /etc/nginx/snippets/site.conf;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name www.${W2L_BASE_DOMAIN};
+    return 301 https://${W2L_BASE_DOMAIN}$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
     server_name admin.${W2L_BASE_DOMAIN};
     include /etc/nginx/snippets/admin.conf;
 }

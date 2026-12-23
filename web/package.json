@@ -8,6 +8,8 @@
     "build": "vue-tsc --noEmit && vite build"
   },
   "dependencies": {
+    "@fontsource-variable/geologica": "^5.3.1",
+    "@fontsource-variable/golos-text": "^5.3.1",
     "vue": "^3.5.48"
   },
   "devDependencies": {

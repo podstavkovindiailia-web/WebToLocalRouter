@@ -1,6 +1,12 @@
 # The demo runs on one machine and needs no certificate.
 server {
     listen 80;
+    server_name ${W2L_BASE_DOMAIN};
+    include /etc/nginx/snippets/site.conf;
+}
+
+server {
+    listen 80;
     server_name admin.${W2L_BASE_DOMAIN};
     include /etc/nginx/snippets/admin.conf;
 }

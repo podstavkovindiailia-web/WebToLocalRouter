@@ -149,8 +149,9 @@ private enum class GatewayError(private val status: String, private val title: S
             <!doctype html>
             <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
             <title>$title</title>
-            <body style="font:16px system-ui;max-width:32rem;margin:20vh auto;padding:0 1rem">
-            <h1>$title</h1><p>$hint</p></body></html>
+            <body style="font:17px/1.6 system-ui;max-width:34rem;margin:22vh auto;padding:0 1.2rem;color:#c9cdc9;background:#0a0a0a">
+            <p style="margin:0;font-weight:700;color:#76b900">${status.take(3)}</p>
+            <h1 style="margin:.2em 0 .4em;font-size:2.4rem;line-height:1.15;color:#f5f6f5">$title</h1><p>$hint</p></body></html>
         """.trimIndent().toByteArray()
         val head = "HTTP/1.1 $status\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${body.size}\r\n" +
             "Cache-Control: no-store\r\nConnection: close\r\n\r\n"

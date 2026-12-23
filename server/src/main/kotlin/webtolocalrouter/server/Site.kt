@@ -33,16 +33,25 @@ data class SiteLink(
     val url: String,
 )
 
+/** A key figure under the title, such as 175 млрд. */
+data class SiteStat(
+    @field:NotBlank(message = "У цифры должно быть значение") @field:Size(max = 12) val value: String,
+    @field:Size(max = 12) val unit: String,
+    @field:Size(max = 80) val label: String,
+)
+
 /** The article on the public page. [body] is Markdown; the browser renders it with raw HTML turned off. */
 data class SiteContent(
     @field:Size(max = 100, message = "Заголовок не длиннее 100 символов") val title: String,
     @field:Size(max = 400, message = "Вступление не длиннее 400 символов") val lead: String,
     @field:Size(max = 100_000, message = "Текст не длиннее 100 000 символов") val body: String,
     @field:Valid @field:Size(max = 30, message = "Не больше 30 ссылок") val links: List<SiteLink>,
-    /** `attention` is the scheme built into the page. Null shows no picture. */
-    @field:Pattern(regexp = "attention|/api/public/images/[0-9a-f-]{36}", message = "Неизвестная обложка")
+    /** A ready-made or an uploaded picture. Null shows none. */
+    @field:Pattern(regexp = "/figures/[a-z-]+\\.webp|/api/public/images/[0-9a-f-]{36}", message = "Неизвестная обложка")
     val cover: String? = null,
     @field:Size(max = 300, message = "Подпись не длиннее 300 символов") val coverCaption: String = "",
+    @field:Size(max = 60, message = "Метка не длиннее 60 символов") val tag: String = "",
+    @field:Valid @field:Size(max = 4, message = "Не больше 4 цифр") val stats: List<SiteStat> = emptyList(),
 )
 
 data class SiteImage(val id: UUID)
@@ -55,7 +64,7 @@ data class PublicPage(val content: SiteContent, val baseDomain: String)
 class SiteRepository(private val jdbc: JdbcClient, private val json: JsonMapper) {
 
     fun get(): SiteContent =
-        jdbc.sql("SELECT title, lead, body, links, cover, cover_caption FROM site").query { row, _ ->
+        jdbc.sql("SELECT title, lead, body, links, cover, cover_caption, tag, stats FROM site").query { row, _ ->
             SiteContent(
                 title = row.getString("title"),
                 lead = row.getString("lead"),
@@ -63,16 +72,23 @@ class SiteRepository(private val jdbc: JdbcClient, private val json: JsonMapper)
                 links = json.readValue<List<SiteLink>>(row.getString("links")),
                 cover = row.getString("cover"),
                 coverCaption = row.getString("cover_caption"),
+                tag = row.getString("tag"),
+                stats = json.readValue<List<SiteStat>>(row.getString("stats")),
             )
         }.single()
 
     @Transactional
     fun save(content: SiteContent) {
-        jdbc.sql("UPDATE site SET title = ?, lead = ?, body = ?, links = ?::jsonb, cover = ?, cover_caption = ?")
+        jdbc.sql(
+            """
+            UPDATE site SET title = ?, lead = ?, body = ?, links = ?::jsonb, cover = ?, cover_caption = ?,
+                tag = ?, stats = ?::jsonb
+            """,
+        )
             .params(
                 listOf(
                     content.title, content.lead, content.body, json.writeValueAsString(content.links),
-                    content.cover, content.coverCaption,
+                    content.cover, content.coverCaption, content.tag, json.writeValueAsString(content.stats),
                 ),
             )
             .update()

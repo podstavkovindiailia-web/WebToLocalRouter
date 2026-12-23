@@ -185,7 +185,7 @@ class RouterEndToEndTest {
         routes.create(Route(0, "stopped", agentId, "secret-host", 80, enabled = false, published = true))
 
         fun save(url: String) = api.send(
-            "PUT", "/api/site", """{"title":"О сетях","lead":"","body":"","links":[{"label":"Почта","url":"$url"}]}""",
+            "PUT", "/api/site", """{"title":"О сетях","lead":"","body":"","stats":[{"value":"96","unit":"слоёв","label":""}],"links":[{"label":"Почта","url":"$url"}]}""",
         ).statusCode()
         assertEquals(200, save("mailto:a@example.test"))
         assertEquals(400, save("javascript:alert(1)"))
@@ -193,6 +193,7 @@ class RouterEndToEndTest {
         val visitor = ApiClient(adminPort)
         val page = visitor.send("GET", "/api/public/page").body()
         assertContains(page, "О сетях")
+        assertContains(page, "слоёв")
         assertContains(page, "mailto:a@example.test")
         listOf("shop", "Магазин", "services").forEach { assertFalse(it in page, "$it leaked: $page") }
         val list = visitor.send("GET", "/api/public/services").body()

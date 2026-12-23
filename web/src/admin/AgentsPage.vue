@@ -74,7 +74,7 @@ function status(agent: Agent) {
       <h1>Агенты</h1>
       <p>Агент работает на локальной машине рядом с контейнерами и сам подключается к этому серверу.</p>
     </div>
-    <button @click="adding = true">Добавить агента</button>
+    <button class="button" @click="adding = true">Добавить агента</button>
   </div>
 
   <div v-if="!agents.length" class="empty">
@@ -89,8 +89,8 @@ function status(agent: Agent) {
       </div>
       <p class="status" :class="agent.online ? 'on' : 'bad'">{{ status(agent) }}</p>
       <div class="buttons">
-        <button class="quiet small" @click="renewed = agent">Новый токен</button>
-        <button class="quiet danger small" @click="removed = agent">Удалить</button>
+        <button class="button quiet small" @click="renewed = agent">Новый токен</button>
+        <button class="button quiet danger small" @click="removed = agent">Удалить</button>
       </div>
     </li>
   </ul>
@@ -103,8 +103,8 @@ function status(agent: Agent) {
       </label>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <div class="buttons">
-        <button>Добавить агента</button>
-        <button type="button" class="quiet" @click="adding = false">Отмена</button>
+        <button class="button">Добавить агента</button>
+        <button type="button" class="button quiet" @click="adding = false">Отмена</button>
       </div>
     </form>
   </AppDialog>
@@ -114,8 +114,8 @@ function status(agent: Agent) {
       <p>Впишите эти строки в <code>deploy/agent/.env</code> на локальной машине и запустите агента. Токен больше не будет показан.</p>
       <pre>{{ settings }}</pre>
       <div class="buttons">
-        <button @click="copy">{{ copied ? 'Скопировано' : 'Скопировать' }}</button>
-        <button class="quiet" @click="issued = undefined">Закрыть</button>
+        <button class="button" @click="copy">{{ copied ? 'Скопировано' : 'Скопировать' }}</button>
+        <button class="button quiet" @click="issued = undefined">Закрыть</button>
       </div>
     </div>
   </AppDialog>

@@ -63,8 +63,8 @@ async function save() {
       </template>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <div class="buttons">
-        <button :disabled="busy">Сохранить</button>
-        <button type="button" class="quiet" @click="emit('close')">Отмена</button>
+        <button class="button" :disabled="busy">Сохранить</button>
+        <button type="button" class="button quiet" @click="emit('close')">Отмена</button>
       </div>
     </form>
   </AppDialog>

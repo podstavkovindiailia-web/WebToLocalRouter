@@ -33,7 +33,7 @@ async function remove(route: Route) {
       <h1>Сервисы</h1>
       <p>Каждый субдомен ведёт в свой контейнер на локальной машине. В статье сервисы не видны: как открыть их список, написано в разделе <a href="#site">«Статья»</a>.</p>
     </div>
-    <button v-if="agents.length" @click="edited = 'new'">Добавить сервис</button>
+    <button class="button" v-if="agents.length" @click="edited = 'new'">Добавить сервис</button>
   </div>
 
   <div v-if="!agents.length" class="empty">
@@ -44,7 +44,7 @@ async function remove(route: Route) {
   <div v-else-if="!routes.length" class="empty">
     <h2>Сервисов пока нет</h2>
     <p>Выберите субдомен и укажите контейнер, в который он должен вести.</p>
-    <button @click="edited = 'new'">Добавить сервис</button>
+    <button class="button" @click="edited = 'new'">Добавить сервис</button>
   </div>
 
   <ul v-else class="rows">
@@ -62,8 +62,8 @@ async function remove(route: Route) {
         <p class="muted">{{ route.published ? 'В скрытом списке статьи' : 'Только по прямой ссылке' }}</p>
       </div>
       <div class="buttons">
-        <button class="quiet small" @click="edited = route">Изменить</button>
-        <button class="quiet danger small" @click="removed = route">Удалить</button>
+        <button class="button quiet small" @click="edited = route">Изменить</button>
+        <button class="button quiet danger small" @click="removed = route">Удалить</button>
       </div>
     </li>
   </ul>

@@ -73,8 +73,8 @@ onUnmounted(() => {
   <LoginForm v-if="session && !session.username" @done="start" />
   <div v-else-if="session" class="shell">
     <header>
-      <a class="domain" :href="siteUrl(session.baseDomain!)" target="_blank" rel="noopener" title="Открыть страницу для посетителей">
-        {{ session.baseDomain }}
+      <a class="brand" :href="siteUrl(session.baseDomain!)" target="_blank" rel="noopener" title="Открыть страницу для посетителей">
+        <img src="/icon.svg" alt="" />{{ session.baseDomain }}
       </a>
       <nav aria-label="Разделы">
         <a v-for="item in sections" :key="item.id" :href="`#${item.id}`" :aria-current="section === item.id ? 'page' : undefined">
@@ -99,21 +99,20 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.shell { max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 5.55vw, 80px) 72px; }
-header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; padding: 18px 0; border-bottom: 1px solid var(--ink); }
-.domain { margin-right: auto; font: 600 1.3rem/1.25 var(--serif); letter-spacing: -0.02em; overflow-wrap: anywhere; color: inherit; text-decoration: none; }
-.domain:hover { text-decoration: underline; }
+.shell { min-height: 100dvh; background: radial-gradient(900px 420px at 88% 0, rgb(118 185 0 / 13%), transparent 72%); }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; min-height: 70px; padding: 10px max(18px, calc((100vw - 1240px) / 2)); background: rgb(10 10 10 / 88%); border-bottom: 1px solid var(--line); }
+.brand { margin-right: auto; }
 nav { display: flex; gap: 28px; }
-nav a { padding: 10px 0; color: var(--soft); text-decoration: none; }
-nav a:hover, nav a[aria-current] { color: var(--ink); }
-nav a[aria-current] { font-weight: 600; }
-.logout { padding: 10px 0; font-weight: 400; color: var(--soft); background: none; }
-.logout:hover { color: var(--ink); background: none; }
-main { padding-top: 40px; }
+nav a { padding: 10px 0; font-size: 0.97rem; color: var(--soft); text-decoration: none; }
+nav a:hover { color: var(--ink); }
+nav a[aria-current] { font-weight: 700; color: var(--green); }
+.logout { min-height: 44px; padding: 0; font: inherit; font-size: 0.97rem; color: var(--soft); background: none; border: 0; cursor: pointer; }
+.logout:hover { color: var(--ink); }
+main { max-width: 1276px; margin: 0 auto; padding: 52px 18px 80px; }
 .notice { margin-bottom: 20px; }
 
 @media (max-width: 640px) {
   nav { order: 1; width: 100%; }
-  main { padding-top: 28px; }
+  main { padding-top: 32px; }
 }
 </style>

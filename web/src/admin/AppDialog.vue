@@ -17,8 +17,8 @@ onMounted(() => dialog.value?.showModal())
 </template>
 
 <style scoped>
-dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 32px; color: var(--ink); background: var(--paper); border: 1px solid var(--ink); border-radius: 4px; }
-dialog::backdrop { background: rgb(16 19 26 / 45%); }
-h2 { margin-bottom: 22px; font-size: 1.9rem; }
+dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 32px; color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: 16px; }
+dialog::backdrop { background: rgb(0 0 0 / 70%); }
+h2 { margin-bottom: 24px; font-size: 1.7rem; }
 @media (max-width: 480px) { dialog { padding: 22px 18px; } }
 </style>

@@ -1,31 +1,57 @@
-@import '@fontsource-variable/source-serif-4/index.css';
-@import '@fontsource-variable/inter-tight/index.css';
+@import '@fontsource-variable/manrope/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
 
-/* The look of a printed science journal: black on white, thin rules, two inks. */
+/* Nearly black, one green, heavy white type. The page has no light version. */
 :root {
-  color-scheme: light dark;
-  --serif: 'Source Serif 4 Variable', Georgia, serif;
-  --sans: 'Inter Tight Variable', system-ui, sans-serif;
+  color-scheme: dark;
+  --sans: 'Manrope Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
-  --paper: light-dark(#fff, #0f1217);
-  --desk: light-dark(#f3f4f6, #0f1217);
-  --ink: light-dark(#10131a, #eceef3);
-  --soft: light-dark(#5b6170, #a2a9b8);
-  --line: light-dark(#d3d7df, #303643);
-  --carmine: light-dark(#c1121f, #ff6b6b);
-  --prussian: light-dark(#0b4f8a, #6fb1ec);
-  --good: light-dark(#1a8a57, #58c792);
+  --ground: #0a0a0a;
+  --band: #101214;
+  --card: #161616;
+  --line: #262826;
+  --edge: #3a3d3a;
+  --ink: #f5f6f5;
+  --text: #c9cdc9;
+  --soft: #969b96;
+  --green: #76b900;
+  --green-line: rgb(118 185 0 / 45%);
+  --on-green: #0b0f04;
+  --bad: #ff7a6b;
 
-  font: 18px/1.5 var(--sans);
+  font: 17px/1.6 var(--sans);
   color: var(--ink);
-  background: var(--paper);
+  background: var(--ground);
 }
 
 *, ::before, ::after { box-sizing: border-box; }
 body { margin: 0; }
 h1, h2, h3, p, ul, ol, figure { margin: 0; }
-h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
+h1, h2, h3 { font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; text-wrap: balance; }
 ul, ol { padding: 0; list-style: none; }
-a { color: var(--prussian); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 2px solid var(--prussian); outline-offset: 3px; }
+a { color: var(--green); text-underline-offset: 0.2em; }
+::selection { color: var(--on-green); background: var(--green); }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 1.1rem; font-weight: 800; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.brand img { flex: none; width: 34px; height: 34px; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 22px;
+  font: 700 1rem/1.3 var(--sans);
+  color: var(--on-green);
+  text-decoration: none;
+  background: var(--green);
+  border: 1px solid var(--green);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.button:hover { background: #8ad60a; border-color: #8ad60a; }
+.button.quiet { color: var(--ink); background: none; border-color: var(--edge); }
+.button.quiet:hover { border-color: var(--green); }

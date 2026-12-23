@@ -26,8 +26,8 @@ async function confirm() {
       <p>{{ text }}</p>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <div class="buttons">
-        <button class="quiet danger" :disabled="busy" @click="confirm">{{ action }}</button>
-        <button class="quiet" @click="emit('close')">Отмена</button>
+        <button class="button quiet danger" :disabled="busy" @click="confirm">{{ action }}</button>
+        <button class="button quiet" @click="emit('close')">Отмена</button>
       </div>
     </div>
   </AppDialog>

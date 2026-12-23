@@ -35,20 +35,23 @@ onMounted(async () => {
           <span v-if="!service.online" class="offline">Сейчас недоступен</span>
         </li>
       </ul>
-      <button @click="dialog?.close()">Закрыть</button>
+      <button class="button quiet" @click="dialog?.close()">Закрыть</button>
     </div>
   </dialog>
 </template>
 
 <style scoped>
-dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; color: var(--ink); background: var(--paper); border: 1px solid var(--ink); }
-dialog::backdrop { background: rgb(16 19 26 / 45%); }
-.sheet { padding: 32px; }
-h2 { padding-bottom: 18px; font-size: 2rem; border-bottom: 1px solid var(--ink); }
-p { padding: 20px 0; }
-li { display: grid; gap: 2px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-li a { font: 600 1.3rem/1.3 var(--serif); }
+dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; color: var(--ink); background: var(--band); border: 1px solid var(--green-line); border-radius: 16px; box-shadow: 0 0 90px rgb(118 185 0 / 18%); }
+dialog::backdrop { background: rgb(0 0 0 / 70%); }
+.sheet { padding: clamp(20px, 5vw, 32px); }
+h2 { font-size: 1.8rem; }
+p { padding: 16px 0; color: var(--text); }
+ul { display: grid; gap: 12px; margin: 22px 0; }
+li { position: relative; display: grid; gap: 4px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; transition: border-color 0.15s; }
+li:hover { border-color: var(--green-line); }
+li a { font-size: 1.15rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+/* The whole card is the link. */
+li a::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
 li span { color: var(--soft); }
 .offline { font-size: 0.9rem; }
-button { min-height: 44px; margin-top: 20px; padding: 0; font: inherit; color: var(--prussian); background: none; border: 0; cursor: pointer; }
 </style>

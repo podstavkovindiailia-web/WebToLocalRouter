@@ -20,14 +20,14 @@ const width = ref(0)
 const chosen = ref(6)
 const recent: number[] = []
 
-const upright = computed(() => width.value < 640)
+const upright = computed(() => width.value < 600)
 const fontSize = computed(() => (upright.value ? 21 : Math.min(34, width.value * 0.0266)))
 
 /** Where each word stands along the axis: its middle, and its size for the tap area. */
 const places = computed(() => {
   if (upright.value) return WORDS.map((_, index) => ({ at: index * ROW + ROW / 2, size: ROW }))
   const context = document.createElement('canvas').getContext('2d')!
-  context.font = `600 ${fontSize.value}px "Source Serif 4 Variable", Georgia, serif`
+  context.font = `700 ${fontSize.value}px "Manrope Variable", sans-serif`
   const sizes = WORDS.map((word) => context.measureText(word).width)
   const gap = (width.value - sizes.reduce((sum, size) => sum + size, 0)) / (WORDS.length - 1)
   let start = 0
@@ -38,7 +38,7 @@ const places = computed(() => {
   })
 })
 
-const wordEdge = computed(() => width.value - 104)
+const wordEdge = computed(() => width.value - 112)
 const baseline = computed(() => width.value * 0.36)
 const height = computed(() => (upright.value ? WORDS.length * ROW : baseline.value + fontSize.value * 1.6))
 
@@ -83,7 +83,7 @@ function choose(index: number) {
 const observer = new ResizeObserver(([entry]) => (width.value = entry!.contentRect.width))
 onMounted(async () => {
   // The words are measured, so their font has to be there first.
-  await document.fonts.load('600 34px "Source Serif 4 Variable"', WORDS.join(''))
+  await document.fonts.load('700 34px "Manrope Variable"', WORDS.join(''))
   if (root.value) observer.observe(root.value)
 })
 onUnmounted(() => observer.disconnect())
@@ -113,13 +113,13 @@ onUnmounted(() => observer.disconnect())
 <style scoped>
 .scheme { min-height: 200px; }
 svg { display: block; overflow: visible; }
-path { fill: none; stroke: var(--prussian); stroke-width: 1.1; transition: stroke 0.25s; }
-path.active { stroke: var(--carmine); }
+path { fill: none; stroke: #7d857d; stroke-width: 1.1; transition: stroke 0.25s; }
+path.active { stroke: var(--green); }
 g { cursor: pointer; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; }
 g:focus { outline: none; }
 g:focus-visible text { text-decoration: underline; }
 rect { fill: transparent; }
-text { font-family: var(--serif); font-weight: 600; fill: var(--ink); transition: fill 0.25s; }
-g.active text, g:hover text { fill: var(--carmine); }
+text { font-family: var(--sans); font-weight: 700; fill: var(--text); transition: fill 0.25s; }
+g.active text, g:hover text { fill: var(--green); }
 @media (prefers-reduced-motion: reduce) { path, text { transition: none; } }
 </style>

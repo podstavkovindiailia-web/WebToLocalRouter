@@ -33,12 +33,14 @@ async function submit() {
       <label>Имя <input v-model="username" autocomplete="username" required /></label>
       <label>Пароль <input v-model="password" type="password" autocomplete="current-password" required autofocus /></label>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
-      <button :disabled="busy">Войти</button>
+      <button class="button" :disabled="busy">Войти</button>
     </form>
   </div>
 </template>
 
 <style scoped>
-.login { width: min(400px, calc(100vw - 40px)); margin: 16vh auto 0; }
-h1 { margin-bottom: 24px; padding-bottom: 20px; font-size: 2.6rem; border-bottom: 1px solid var(--ink); }
+.login { display: grid; align-content: start; justify-content: center; min-height: 100dvh; padding: 15vh 16px 40px; background: radial-gradient(640px 420px at 50% 30%, rgb(118 185 0 / 15%), transparent 72%); }
+.login > * { width: min(420px, calc(100vw - 32px)); }
+h1 { margin-bottom: 26px; font-size: 2.3rem; }
+form { padding: 28px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
 </style>

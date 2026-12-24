@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: webtolocalrouter
+  datasource:
+    url: ${W2L_DB_URL:jdbc:postgresql://localhost:5432/w2l}
+    username: ${W2L_DB_USERNAME:w2l}
+    password: ${W2L_DB_PASSWORD:w2l}
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8080
+  # nginx in front sets X-Forwarded-*.
+  forward-headers-strategy: native
+  servlet:
+    session:
+      cookie:
+        same-site: strict
+        http-only: true
+
+w2l:
+  base-domain: ${W2L_BASE_DOMAIN}
+  gateway-port: 8081
+  reserved-subdomains: admin,www
+  admin-username: ${W2L_ADMIN_USERNAME:admin}
+  admin-password: ${W2L_ADMIN_PASSWORD}

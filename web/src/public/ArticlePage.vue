@@ -46,7 +46,7 @@ function onEndMark(event: MouseEvent) {
   <div class="page">
     <div class="bar">
       <div class="wrap">
-        <span class="brand"><img src="/icon.svg" alt="" />{{ page.baseDomain }}</span>
+        <img class="logo" src="/logo.svg" alt="Vetka" />
         <nav aria-label="Страница">
           <a v-if="content.links.length" href="#sources">Источники</a>
           <a class="button" href="#article">Читать</a>
